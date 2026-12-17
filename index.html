@@ -102,6 +102,7 @@ h2{font-size:clamp(26px,3.2vw,54px);margin-bottom:1.5vh}
 .itc .op{font-weight:bold}
 .itc.open .op.cok{color:var(--good);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
 .itc.open .op.cno{opacity:.35}
+#nextbtn{position:fixed;right:1.5vw;bottom:1.2vh;z-index:21;background:var(--acc);color:#111;font-weight:bold;font-size:clamp(15px,1.4vw,24px)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
 
 /* ===== animations ===== */
@@ -233,6 +234,7 @@ button.pri{animation:glow 2.4s ease-in-out infinite}
  <div id="mystery"></div>
 </div>
 
+<button id="nextbtn" onclick="nextSec()">Next ▶</button>
 <nav id="nav">
  <button onclick="go(0)">🏠 Title</button><button onclick="go(1)">Warmer</button><button onclick="go(2)">Blog</button><button onclick="go(3)">Check</button><button onclick="go(4)">Game</button><button onclick="go(7)">Exit</button><button onclick="fs()">⛶</button>
 </nav>
@@ -254,7 +256,9 @@ function drawNames(){const w=$("#names");w.innerHTML="";for(let i=0;i<T;i++){con
 document.querySelectorAll(".teamsel button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".teamsel button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");T=+b.dataset.n;makeTeams();drawNames()});
 makeTeams();drawNames();
 let lastPts=[];function drawScore(){$("#score").innerHTML=teams.map((t,i)=>`<span class="chip${lastPts[i]!==undefined&&lastPts[i]!==t.pts?" bump":""}" style="background:${COLORS[i]}">${t.name.split(" ")[0]} ${t.pts}</span>`).join("");lastPts=teams.map(t=>t.pts)}
-function go(n){if(n===4&&!teamsReady)n=8;document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#s"+n).classList.add("on");if(n===1&&hi<0)nextHq();if(n===4){const bd=$("#board");bd.classList.add("intro");drawBoard();drawScore();drawTurn();setTimeout(()=>bd.classList.remove("intro"),1400)}}
+const ORDER=[0,1,2,3,4,7];let curScr=0;
+function nextSec(){const k=(curScr===8||curScr===5)?4:curScr;const i=ORDER.indexOf(k);if(i>-1&&i<ORDER.length-1)go(ORDER[i+1])}
+function go(n){if(n===4&&!teamsReady)n=8;curScr=n;$("#nextbtn").style.display=(n===7)?"none":"";document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#s"+n).classList.add("on");if(n===1&&hi<0)nextHq();if(n===4){const bd=$("#board");bd.classList.add("intro");drawBoard();drawScore();drawTurn();setTimeout(()=>bd.classList.remove("intro"),1400)}}
 function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
 /* warmer */
 const HQ=["Have you ever <b>been</b> on a plane?","Have you ever <b>broken</b> a bone?","Have you ever <b>met</b> a famous person?","Have you ever <b>forgotten</b> your homework at home?","Have you ever <b>stayed</b> up all night?"];
