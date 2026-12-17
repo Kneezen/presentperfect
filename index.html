@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Been There, Done That!</title>
+<style>
+:root{--bg:#10192e;--card:#1b2b50;--ink:#f4f6fb;--mute:#9fb0d3;--acc:#ffcc3d;--good:#3ddc97;--bad:#ff6b6b;
+ --t1:#ff6b6b;--t2:#4dabf7;--t3:#3ddc97;--t4:#ffcc3d;--t5:#c77dff;--t6:#ff922b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Trebuchet MS",Verdana,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;user-select:none}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-size:clamp(16px,1.6vw,26px);padding:.5em 1em;background:#2a3f6e;color:var(--ink);transition:transform .1s,background .2s}
+button:hover{background:#36508a}button:active{transform:scale(.96)}
+button.pri{background:var(--acc);color:#1b1b1b;font-weight:bold}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:2.2vh 3vw 9vh}
+.screen.on{display:flex}
+h1{font-size:clamp(34px,5vw,84px);color:var(--acc);text-align:center}
+h2{font-size:clamp(26px,3.2vw,54px);margin-bottom:1.5vh}
+.sub{color:var(--mute);font-size:clamp(16px,1.6vw,28px);text-align:center}
+#nav{position:fixed;bottom:1.4vh;left:0;right:0;display:flex;justify-content:center;gap:1vw;z-index:20}
+#nav button{opacity:.55;font-size:clamp(14px,1.2vw,20px)}#nav button:hover{opacity:1}
+#score{display:flex;flex-wrap:wrap;gap:.6vw;justify-content:flex-end}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:1vw 2vw;flex-wrap:wrap;margin-bottom:2vh}
+.chip{padding:.35em .8em;border-radius:12px;font-weight:bold;font-size:clamp(14px,1.4vw,24px);color:#111}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+.teamsel{display:flex;gap:1vw}.teamsel button.sel{background:var(--acc);color:#111}
+.names{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center}
+.names input{font-size:clamp(16px,1.6vw,26px);padding:.4em .6em;border-radius:12px;border:4px solid;width:15vw;text-align:center;font-family:inherit;font-weight:bold}
+/* warmer */
+.hq{font-size:clamp(34px,4.6vw,80px);text-align:center;max-width:85vw;line-height:1.2}
+.yn{display:flex;gap:4vw}
+.yn div{background:var(--card);border-radius:28px;width:31vw;white-space:nowrap;padding:3vh 0;text-align:center;font-size:clamp(28px,3.4vw,58px);cursor:default;border:6px solid transparent}
+.yn .n{display:block;font-size:1.6em;color:var(--acc);margin-top:1.5vh}
+/* vlog */
+.vlog{display:grid;grid-template-columns:1.25fr 1fr;gap:2vw;flex:1;min-height:0}
+.post{background:#fff;color:#222;border-radius:22px;padding:2.5vh 2vw;font-size:clamp(17px,1.75vw,31px);line-height:1.5;overflow:auto}
+.post .hd{display:flex;align-items:center;gap:1vw;margin-bottom:1.5vh}
+.post .av{width:3.2em;height:3.2em;border-radius:50%;background:linear-gradient(135deg,#ff9a9e,#fad0c4);display:flex;align-items:center;justify-content:center;font-size:.9em}
+.post .hd b{font-size:1.1em}.post .hd span{color:#888;font-size:.8em;display:block}
+.pp,.ps{border-radius:6px}
+.show .pp{background:#ffe066}.show .ps{background:#a5d8ff}
+.leg{display:none;gap:1vw;margin-top:1vh;font-size:.8em}.show .leg{display:flex}
+.leg span{padding:.1em .5em;border-radius:6px}
+.fs{display:flex;flex-direction:column;gap:1.2vh}
+.fs h3{font-size:clamp(20px,2vw,34px);color:var(--acc)}
+.fsi{background:var(--card);border-radius:16px;padding:1.3vh 1vw;font-size:clamp(16px,1.6vw,28px);cursor:pointer}
+.fsi .a{display:none;color:var(--good);margin-top:.5vh}
+.fsi.open .a{display:block}
+.fsi.open .w{text-decoration:line-through;text-decoration-color:var(--bad)}
+/* check */
+.tabs{display:flex;gap:1vw;justify-content:center;margin-bottom:2vh}
+.tabs button.sel{background:var(--acc);color:#111}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 2vw;flex:1;align-content:start}
+.it{background:var(--card);border-radius:16px;padding:1.6vh 1.2vw;font-size:clamp(17px,1.8vw,32px);cursor:pointer;border:4px solid transparent}
+.it .ans{display:inline-block;min-width:4em;border-bottom:3px solid var(--mute);text-align:center;color:transparent}
+.it.open{border-color:var(--good)}.it.open .ans{color:var(--good);border-color:var(--good);font-weight:bold}
+/* game */
+.turn{font-size:clamp(18px,2vw,34px);display:flex;align-items:center;gap:.6vw;white-space:nowrap}
+.turn .bigchip{font-size:1.15em;padding:.15em .7em}
+#board{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:1vw}
+.cat{border-radius:14px;color:#111;font-weight:bold;text-align:center;padding:1vh .4vw;font-size:clamp(14px,1.45vw,26px);display:flex;align-items:center;justify-content:center}
+.box .lv{font-size:.34em;letter-spacing:.05em;text-transform:uppercase}
+.lvl{font-size:clamp(18px,2vw,34px);font-weight:bold;padding:.15em .7em;border-radius:12px;color:#111}
+.box{border-radius:18px;font-size:clamp(26px,3.3vw,60px);font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:5px solid rgba(255,255,255,.25);color:#fff;text-shadow:0 2px 4px #0006}
+.box small{font-size:.42em;opacity:.95}
+.box.done{opacity:.12;pointer-events:none}
+.legend{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap;margin-top:1.5vh}
+.legend span{border-radius:10px;padding:.2em .7em;font-size:clamp(13px,1.2vw,20px);font-weight:bold}
+#card{position:fixed;inset:0;background:rgba(5,10,25,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;z-index:30;padding:4vw}
+#card.on{display:flex}
+#ctype{font-size:clamp(34px,4.4vw,76px);font-weight:bold;padding:.2em .9em;border-radius:20px;color:#111;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#prob{font-size:clamp(30px,4vw,72px);text-align:center;max-width:85vw;line-height:1.25}
+#cans{font-size:clamp(26px,3.2vw,56px);color:var(--good);font-weight:bold;min-height:1.3em;text-align:center}
+#timer{font-size:clamp(46px,7vw,120px);font-weight:bold;color:var(--acc)}
+#mystery{display:none;font-size:clamp(28px,3.5vw,60px);text-align:center}
+.bigchip{font-size:clamp(26px,3vw,52px);padding:.2em .8em;border-radius:18px;color:#111;font-weight:bold}
+.row{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center}
+.ok{background:var(--good);color:#111;font-weight:bold}.no{background:var(--bad);color:#111;font-weight:bold}
+/* results */
+.podium{display:flex;align-items:flex-end;gap:2vw;height:50vh}
+.bar{width:12vw;border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.6vh;padding:1.5vh .6vw;font-weight:bold;color:#111;font-size:clamp(16px,1.7vw,30px);line-height:1.15;text-align:center;overflow:hidden;transition:height 1.2s}
+.bar .pts{font-size:1.6em}.bar .crown{font-size:1.4em;height:1.3em}
+/* find someone */
+.fsw{display:grid;grid-template-columns:1fr 1fr;gap:2vw;flex:1;align-items:center}
+.list{background:var(--card);border-radius:22px;padding:2.5vh 2vw;font-size:clamp(20px,2.2vw,38px);line-height:1.7}
+.dlg{background:#fff;color:#222;border-radius:22px;padding:2.5vh 2vw;font-size:clamp(18px,1.9vw,34px);line-height:1.6}
+.dlg b{color:#1971c2}.dlg i{color:#c92a2a;font-style:normal;font-weight:bold}
+#wtimer{font-size:clamp(46px,7vw,120px);font-weight:bold;color:var(--acc);text-align:center}
+.ttl{flex:1;display:flex;flex-direction:column;gap:2vh;justify-content:center}
+.tl{background:var(--card);border-radius:22px;padding:2.2vh 2vw;display:flex;align-items:center;gap:2vw;font-size:clamp(24px,3vw,52px);cursor:pointer;border:5px solid transparent;transition:transform .15s}
+.tl:hover{transform:translateX(8px)}
+.tl .tn{background:var(--acc);color:#111;border-radius:50%;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:none}
+.tl .tt{flex:1;outline:none;border-bottom:2px dashed transparent}.tl .tt:focus{border-color:var(--mute)}
+.tl .tv{font-size:1.2em;font-weight:bold;color:var(--acc);min-width:2em;text-align:right}
+.tl.lie{border-color:var(--bad);animation:shake .5s}.tl.lie .tn{background:var(--bad)}
+.tl.truth{opacity:.55}
+.lvbtn:disabled{opacity:.25;cursor:not-allowed;text-decoration:line-through}
+.it .br{color:var(--mute);font-style:italic}
+#xbtn{position:absolute;top:2.5vh;right:2vw;width:2.4em;height:2.4em;padding:0;border-radius:50%;font-size:clamp(20px,2vw,34px);background:#2a3f6e;color:#fff;animation:none!important}
+#xbtn:hover{background:var(--bad);color:#111}
+.itc .op{font-weight:bold}
+.itc.open .op.cok{color:var(--good);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.itc.open .op.cno{opacity:.35}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+
+/* ===== animations ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-10px) rotate(-8deg)}40%{transform:translateX(10px) rotate(8deg)}60%{transform:translateX(-8px) rotate(-5deg)}80%{transform:translateX(8px) rotate(5deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18);color:var(--bad)}}
+@keyframes flipIn{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,204,61,.0)}50%{box-shadow:0 0 28px 6px rgba(255,204,61,.55)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.screen.on>*{animation:fadeUp .5s both}
+.screen.on>*:nth-child(2){animation-delay:.08s}.screen.on>*:nth-child(3){animation-delay:.16s}.screen.on>*:nth-child(4){animation-delay:.24s}
+h1{animation:floaty 3.5s ease-in-out infinite}
+#board.intro .box{animation:popIn .45s both}
+.box:hover{animation:wiggle .35s ease-in-out;filter:brightness(1.08)}
+.cat{transition:transform .2s}.cat:hover{transform:translateY(-3px)}
+#card.on>*{animation:popIn .45s both}
+#card.on>*:nth-child(2){animation-delay:.05s}#card.on>*:nth-child(3){animation-delay:.1s}#card.on>*:nth-child(4){animation-delay:.15s}
+#timer.low{animation:pulse .6s ease-in-out infinite}
+#cans:not(:empty){animation:flipIn .4s both}
+.giftbox{display:inline-block;font-size:2.2em;animation:shake .45s ease-in-out infinite}
+.reveal{animation:popIn .5s both}
+.chip.bump{animation:bump .5s}
+.yn .n.bump{animation:bump .35s}
+.yn div{transition:transform .15s}.yn div:active{transform:scale(.94)}
+.fsi.open .a,.it.open .ans{animation:flipIn .35s both}
+.it,.fsi{transition:transform .15s}.it:hover,.fsi:hover{transform:translateX(6px)}
+.list{animation:slideLeft .6s both}
+.dlg{animation:slideLeft .6s .15s both}
+.bar .crown:not(:empty){animation:floaty 1.6s ease-in-out infinite}
+button.pri{animation:glow 2.4s ease-in-out infinite}
+.hq{animation:popIn .45s both}
+.post .av{animation:floaty 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<section class="screen on" id="s0">
+ <div class="center">
+  <h1>✈️ Been There, Done That!</h1>
+  <p class="sub">Your life. Your experiences. Your English.</p>
+  <button class="pri" onclick="go(1)">Start ▶</button>
+ </div>
+</section>
+
+<section class="screen" id="s1">
+ <h2>🙋 Have you ever…? <span class="sub" id="hqn"></span></h2>
+ <div class="center">
+  <div class="hq" id="hq"></div>
+  <div class="yn">
+   <div id="yes">✋ Yes, I have!<span class="n" id="ny" style="display:none">0</span></div>
+   <div id="no">🙅 No, I haven't.<span class="n" id="nn" style="display:none">0</span></div>
+  </div>
+  <p class="sub">Raise your hand! · Teacher asks: <b>When? Where? How was it?</b></p>
+  <div class="row"><button onclick="prevHq()">◀ Previous</button><button class="pri" onclick="nextHq()">Next question ▶</button></div>
+ </div>
+</section>
+
+<section class="screen" id="s2">
+ <h2>📱 @ela.goes <span class="sub">Read Ela's blog post. What has she done? What hasn't she done yet?</span></h2>
+ <div class="vlog">
+  <div class="post" id="post">
+   <div class="hd"><div class="av">🧳</div><div><b>@ela.goes</b><span>My Travel Blog · 50K readers</span></div></div>
+   Hi! I'm Ela and I'm 15. <span class="pp">I've loved</span> travelling since I was a little kid. So far, <span class="pp">I've visited</span> twelve countries with my family, and <span class="pp">I've written</span> a post about every one! <span class="pp">I've just come</span> back from Japan. We <span class="ps">went</span> there in November and <span class="ps">stayed</span> for two weeks. <span class="pp">I've eaten</span> sushi in Tokyo and <span class="pp">I've climbed</span> part of Mount Fuji. But there's one thing <span class="pp">I haven't done</span> yet: <span class="pp">I've never seen</span> the Northern Lights. My dad <span class="pp">has already bought</span> tickets to Norway for next winter, so I can't wait! My blog <span class="pp">has had</span> 50,000 readers since January. Thanks for reading!
+   <div class="leg"><span style="background:#ffe066">Present Perfect</span><span style="background:#a5d8ff">Past Simple</span></div>
+  </div>
+  <div class="fs">
+   <h3>A. Correct the false statements</h3>
+   <div id="fsl"></div>
+   <button onclick="toggleVerbs()" id="vbtn">✨ Show the verbs</button>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="s3">
+ <h2>✅ Let's check!</h2>
+ <div class="tabs"><button data-k="B" class="sel">B · Present Perfect</button><button data-k="C">C · Which one?</button><button data-k="D">D · since / for</button></div>
+ <div class="items" id="items"></div>
+ <p class="sub">Click a sentence to show the answer</p>
+</section>
+
+<section class="screen" id="s8">
+ <div class="center">
+  <h1>👥 Make your teams!</h1>
+  <p class="sub">How many teams?</p>
+  <div class="teamsel"><button data-n="3">3 teams</button><button data-n="4">4 teams</button><button data-n="5" class="sel">5 teams</button><button data-n="6">6 teams</button></div>
+  <div class="names" id="names"></div>
+  <button class="pri" onclick="startPlay()">Let's play ▶</button>
+ </div>
+</section>
+
+<section class="screen" id="s4">
+ <div class="gtop"><div class="turn" id="turn"></div><div id="score"></div></div>
+ <div id="board"></div>
+ <div class="legend" id="legend"></div>
+ <div style="display:flex;justify-content:center;gap:1vw;margin-top:1.2vh"><button onclick="backToTeams()">👥 Teams</button><button id="rstbtn" onclick="resetGame()">🔄 Reset game</button><button class="pri" onclick="showResults()">🏆 Results</button></div>
+</section>
+
+<section class="screen" id="s5">
+ <div class="center"><h1>🏆 Present Perfect Champions</h1><div class="podium" id="podium"></div></div>
+</section>
+
+<section class="screen" id="s7">
+ <div class="center">
+  <h1>🚪 Exit ticket</h1>
+  <div class="hq" style="font-size:clamp(26px,3.4vw,60px)">Write on your ticket:<br><span style="color:var(--good)">one thing you have done</span> this week<br>and <span style="color:var(--bad)">one thing you haven't done yet</span>.</div>
+  <p class="sub">e.g. “I've already finished my project. I haven't studied for the quiz yet.” · Then read it to the class!</p>
+ </div>
+</section>
+
+<div id="card">
+ <button id="xbtn" onclick="exitCard()" title="Close">✕</button>
+ <div id="ctype"></div><div class="lvl" id="clvl"></div>
+ <div class="bigchip" id="cteam"></div>
+ <div id="prob"></div>
+ <div id="cans"></div>
+ <div id="timer">30</div>
+ <div class="row" id="acts">
+  <button onclick="timerToggle()">⏸ Timer</button>
+  <button onclick="showAns()">👀 Show answer</button>
+  <button class="ok" id="okbtn" onclick="judge(true)">✓ Correct</button>
+  <button class="no" onclick="judge(false)">✗ Wrong</button>
+ </div>
+ <div id="mystery"></div>
+</div>
+
+<nav id="nav">
+ <button onclick="go(0)">🏠 Title</button><button onclick="go(1)">Warmer</button><button onclick="go(2)">Blog</button><button onclick="go(3)">Check</button><button onclick="go(4)">Game</button><button onclick="go(7)">Exit</button><button onclick="fs()">⛶</button>
+</nav>
+
+<script>
+const COLORS=["var(--t1)","var(--t2)","var(--t3)","var(--t4)","var(--t5)","var(--t6)"];
+const DEF=["Red Team","Blue Team","Green Team","Yellow Team","Purple Team","Orange Team"];
+let T=5,teams=[],cur=0,teamsReady=false;
+function $(s){return document.querySelector(s)}
+let AC;function beep(f=660,d=.12,type="sine",v=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function tada(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle"),i*110))}
+function sad(){[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.25,"sawtooth",.08),i*160))}
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[];
+function confetti(n=160){cv.width=innerWidth;cv.height=innerHeight;const st=!parts.length;for(let i=0;i<n;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6.28,c:["#ff6b6b","#4dabf7","#3ddc97","#ffcc3d","#c77dff"][i%5]});if(st)requestAnimationFrame(fx)}
+function fx(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-6,-3,12,6);cx.restore()});parts=parts.filter(p=>p.y<cv.height+20);if(parts.length)requestAnimationFrame(fx);else cx.clearRect(0,0,cv.width,cv.height)}
+/* teams */
+function makeTeams(){teams=Array.from({length:T},(_,i)=>({name:(teams[i]&&teams[i].name)||DEF[i],pts:0}))}
+function drawNames(){const w=$("#names");w.innerHTML="";for(let i=0;i<T;i++){const inp=document.createElement("input");inp.value=teams[i].name;inp.style.borderColor=COLORS[i];inp.oninput=()=>teams[i].name=inp.value;w.appendChild(inp)}}
+document.querySelectorAll(".teamsel button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".teamsel button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");T=+b.dataset.n;makeTeams();drawNames()});
+makeTeams();drawNames();
+let lastPts=[];function drawScore(){$("#score").innerHTML=teams.map((t,i)=>`<span class="chip${lastPts[i]!==undefined&&lastPts[i]!==t.pts?" bump":""}" style="background:${COLORS[i]}">${t.name.split(" ")[0]} ${t.pts}</span>`).join("");lastPts=teams.map(t=>t.pts)}
+function go(n){if(n===4&&!teamsReady)n=8;document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#s"+n).classList.add("on");if(n===1&&hi<0)nextHq();if(n===4){const bd=$("#board");bd.classList.add("intro");drawBoard();drawScore();drawTurn();setTimeout(()=>bd.classList.remove("intro"),1400)}}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+/* warmer */
+const HQ=["Have you ever <b>been</b> on a plane?","Have you ever <b>broken</b> a bone?","Have you ever <b>met</b> a famous person?","Have you ever <b>forgotten</b> your homework at home?","Have you ever <b>stayed</b> up all night?"];
+let hi=-1,hv=[0,0];const HV=HQ.map(()=>[0,0]);
+function showHq(i){hi=(i+HQ.length)%HQ.length;hv=HV[hi];const hqel=$("#hq");hqel.style.animation="none";void hqel.offsetWidth;hqel.style.animation="";hqel.innerHTML=HQ[hi];$("#ny").textContent=hv[0];$("#nn").textContent=hv[1];$("#hqn").textContent=`${hi+1} / ${HQ.length}`;beep(520)}
+function nextHq(){showHq(hi+1)}
+function prevHq(){showHq(hi-1)}
+function vote(k){hv[k]++;const el=$(k?"#nn":"#ny");el.textContent=hv[k];el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");beep(k?600:760,.08)}
+["#yes","#no"].forEach((s,k)=>$(s).addEventListener("contextmenu",e=>{e.preventDefault();hv[k]=Math.max(0,hv[k]-1);$(k?"#nn":"#ny").textContent=hv[k]}));
+/* vlog */
+const FSL=[["Ela <span class='w'>started to love</span> travelling <span class='w'>last year</span>.","She has loved travelling since she was a little kid."],["Ela is <span class='w'>still in</span> Japan.","She has just come back from Japan."],["She has <span class='w'>already seen</span> the Northern Lights.","She has never seen them. / She hasn't seen them yet."],["Her dad <span class='w'>hasn't bought</span> the tickets <span class='w'>yet</span>.","He has already bought the tickets."],["Ela <span class='w'>hasn't tried</span> any Japanese food.","She has eaten sushi in Tokyo."]];
+$("#fsl").innerHTML=FSL.map((f,i)=>`<div class="fsi" onclick="this.classList.toggle('open');beep(700,.08)">${i+1}. ${f[0]}<div class="a">✔ ${f[1]}</div></div>`).join("");
+$("#fsl").style.cssText="display:flex;flex-direction:column;gap:1.2vh";
+function toggleVerbs(){const p=$("#post");p.classList.toggle("show");$("#vbtn").textContent=p.classList.contains("show")?"🙈 Hide the verbs":"✨ Show the verbs"}
+/* check */
+const CHK={B:[["I ","have never ridden"," <span class='br'>(never / ride)</span> a horse."],["My best friend ","has lived"," <span class='br'>(live)</span> in Istanbul since 2020."],["","Have"," you ever <span class='ans'>lost</span> <span class='br'>(lose)</span> your phone?"],["We ","haven't finished"," <span class='br'>(not / finish)</span> the project yet."],["Our teacher ","has just given"," <span class='br'>(just / give)</span> us a lot of homework!"],["My parents ","have already seen"," <span class='br'>(already / see)</span> this film twice."]],
+ C:[["I ","saw"," a great film last weekend."],["She ","has been"," sick since Monday."],["When ","did you arrive"," at school today?"],["We ","moved"," to Üsküdar two years ago."],["I ","have known"," my best friend since primary school."],["So far this year, we ","have had"," three English exams."]],
+ D:[["I have had this phone ","for"," two years."],["We have been in Prep ","since"," September."],["He hasn't eaten anything ","since"," breakfast."],["They have lived here ","for"," a long time."],["I haven't seen my cousin ","since"," last summer."],["She has studied English ","for"," six years."],["I have loved English ","since"," I was a child."],["My dad has had his car ","for"," ten years."]]};
+const CHKC=[["I ","have seen","saw",1," a great film last weekend."],["She ","has been","was",0," sick since Monday."],["When ","did you arrive","have you arrived",0," at school today?"],["We ","have moved","moved",1," to Üsküdar two years ago."],["I ","have known","knew",0," my best friend since primary school."],["So far this year, we ","have had","had",0," three English exams."]];
+function drawChk(k){if(k==="C"){$("#items").innerHTML=CHKC.map((x,i)=>`<div class="it itc" onclick="this.classList.toggle('open');beep(760,.08)">${i+1}. ${x[0]}<b class="op ${x[3]===0?"cok":"cno"}">${x[1]}</b> / <b class="op ${x[3]===1?"cok":"cno"}">${x[2]}</b>${x[4]}</div>`).join("");return}
+ $("#items").innerHTML=CHK[k].map((x,i)=>`<div class="it" onclick="this.classList.toggle('open');beep(760,.08)">${i+1}. ${x[0]}<span class="ans">${x[1]}</span>${x[2]}</div>`).join("")}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");drawChk(b.dataset.k)});
+drawChk("B");
+/* game */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const TYPES={fix:["🛠️ Fix it!","#ff8787"],sf:["⏳ since or for?","#74c0fc"],pp:["🤔 Past or Present Perfect?","#b197fc"],jya:["⚡ just / yet / already / ever","#ffd43b"]};
+const LV=[["Easy",10,"#8ce99a"],["Medium",20,"#ffd43b"],["Hard",30,"#ff8787"]];
+const POOL=[
+ [["fix","I have saw that film.","I have seen that film."],["fix","Have you ever eat sushi?","Have you ever eaten sushi?"],["fix","He have finished his homework.","He has finished his homework."],
+  ["sf","We haven't had a break ___ two hours.","for"],["sf","I've been at this school ___ September.","since"],["sf","They've known each other ___ ages.","for"],
+  ["pp","I ___ (go) to Antalya last summer.","went"],["pp","She ___ (not / see) the new film yet.","hasn't seen"],
+  ["jya","Have you finished the worksheet ___?","yet"],["jya","The film hasn't started ___.","yet"]],
+ [["fix","She has been to London last year.","She went to London last year."],["fix","I didn't finish my homework yet.","I haven't finished my homework yet."],["fix","He has already went home.","He has already gone home."],
+  ["sf","She's had a cat ___ she was seven.","since"],["sf","I haven't seen my cousin ___ last summer.","since"],
+  ["pp","We ___ (not / see) Ali since Monday.","haven't seen"],["pp","___ you ever ___ (be) on TV?","Have … been"],["pp","Shakespeare ___ (write) Romeo and Juliet.","wrote"],
+  ["jya","“Want a sandwich?” “No thanks, I've ___ eaten.”","already"],["jya","“Is Ece here?” “Sorry, she's ___ left.”","just"]],
+ [["fix","We have lived here since five years, and we have moved here in 2021.","We have lived here for five years, and we moved here in 2021."],["fix","When have you arrived? I have arrived ten minutes ago.","When did you arrive? I arrived ten minutes ago."],
+  ["sf","I've known my best friend ___ 2019 and that's ___ seven years!","since … for"],["sf","My parents have been married ___ twenty years, ___ they were 25.","for … since"],
+  ["pp","I ___ (lose) my keys, so I can't open the door. I ___ (lose) them on the bus this morning.","have lost … lost"],["pp","Shakespeare ___ (write) Romeo and Juliet, but I ___ (never / read) it.","wrote … have never read"],["pp","___ you ___ (finish) your project yet? I ___ (start) it last week!","Have … finished … started"],
+  ["jya","“Has the film started ___?” “Yes, it's ___ started! Hurry!”","yet … just (already is OK too)"],["jya","Put the word in the right place: I have finished my homework. (already)","I have already finished my homework."],["jya","Put the word in the right place: Have you been to Ankara? (ever)","Have you ever been to Ankara?"]]];
+const left=POOL.map(p=>shuffle(p.slice()));
+const NCARDS=20;let cardQ=null,cardLv=0;
+const BOXC=["#ff8787","#74c0fc","#b197fc","#ffd43b","#63e6be"];
+let boxCol=[];function mixColors(){boxCol=[];for(let i=0;i<20;i++){const bad=new Set([boxCol[i-1],boxCol[i-5]]);if(i%5===0)bad.delete(boxCol[i-1]);const ok=BOXC.filter(c=>!bad.has(c));boxCol.push(ok[Math.floor(Math.random()*ok.length)])}}mixColors();
+let order=[],done=new Set(),card=-1,tLeft=30,tInt=null,tRun=false,judged=false;
+order=Array.from({length:NCARDS},(_,i)=>i);
+$("#legend").innerHTML=LV.map(l=>`<span style="background:${l[2]};color:#111">${l[0]} = ${l[1]} points</span>`).join("")+`<span style="background:#dee2e6;color:#111">Pick a number, then choose the level!</span>`;
+function drawBoard(){$("#board").innerHTML=order.map(i=>`<div class="box ${done.has(i)?"done":""}" style="background:${boxCol[i]};animation-delay:${(i%5)*.05+Math.floor(i/5)*.08}s" onclick="openCard(${i})">${i+1}</div>`).join("")}
+function drawTurn(){$("#turn").innerHTML=`Turn: <span class="bigchip" style="background:${COLORS[cur]}">${teams[cur].name}</span> · pick a number!`}
+function openCard(i){card=i;judged=false;cardQ=null;$("#ctype").textContent="Card "+(i+1);$("#ctype").style.background="#dee2e6";$("#clvl").textContent="";$("#clvl").style.background="transparent";$("#cteam").textContent=teams[cur].name;$("#cteam").style.background=COLORS[cur];
+ $("#prob").innerHTML=`Easy, Medium or Hard?<div class="row" style="margin-top:3vh">${LV.map((l,k)=>`<button class="lvbtn" style="background:${l[2]};color:#111;font-weight:bold;font-size:clamp(22px,2.6vw,44px)" ${left[k].length?"":"disabled"} onclick="pickLevel(${k})">${l[0]}<br>${left[k].length?l[1]+" pts":"none left"}</button>`).join("")}</div>`;
+ $("#cans").textContent="";$("#mystery").style.display="none";$("#acts").style.display="none";$("#timer").style.display="none";clearInterval(tInt);$("#card").classList.add("on");beep(440,.15,"square",.08)}
+function pickLevel(k){cardLv=k;cardQ=left[k].pop();const t=TYPES[cardQ[0]],lv=LV[k];$("#ctype").textContent=t[0];$("#ctype").style.background=t[1];$("#clvl").textContent=lv[0]+" · "+lv[1]+" pts";$("#clvl").style.background=lv[2];$("#okbtn").textContent="✓ Correct +"+lv[1];
+ $("#prob").innerHTML=cardQ[1];$("#acts").style.display="flex";tLeft=[30,40,50][k];$("#timer").textContent=tLeft;$("#timer").classList.remove("low");$("#timer").style.display="";startTimer();beep(660,.12)}
+function startTimer(){clearInterval(tInt);tRun=true;tInt=setInterval(()=>{tLeft--;$("#timer").textContent=Math.max(0,tLeft);$("#timer").classList.toggle("low",tLeft<=5&&tLeft>0);if(tLeft<=5&&tLeft>0)beep(880,.07);if(tLeft<=0){clearInterval(tInt);tRun=false;beep(200,.5,"sawtooth",.1)}},1000)}
+function timerToggle(){if(tRun){clearInterval(tInt);tRun=false}else if(tLeft>0)startTimer()}
+function showAns(){if(cardQ){$("#cans").textContent="✔ "+cardQ[2];beep(990,.1)}}
+const MYST=[{t:"⭐ DOUBLE! Your points ×2",f:p=>p*2,w:3},{t:"🎁 Bonus +5",f:p=>p+5,w:4},{t:"😐 Nothing this time",f:p=>p,w:4},{t:"🕵️ STEAL 5 points from the leader!",steal:true,w:3},{t:"🔄 GIFT: give 5 points to the last team",gift:true,w:2}];
+function isLow(i){const pts=teams.map(t=>t.pts),mn=Math.min(...pts),mx=Math.max(...pts);return pts[i]===mn&&mn<mx}
+function pick(){const others=teams.some((t,i)=>i!==cur&&t.pts>0);const pool=MYST.filter(m=>!(m.t.startsWith("⭐ DOUBLE")&&!isLow(cur))&&!(m.steal&&!others));const tot=pool.reduce((a,m)=>a+m.w,0);let r=Math.random()*tot;for(const m of pool){if((r-=m.w)<0)return m}return pool[0]}
+function judge(ok){if(judged)return;judged=true;clearInterval(tInt);tRun=false;if(!$("#cans").textContent)showAns();$("#acts").style.display="none";$("#timer").style.display="none";const me=teams[cur];let m,msg="";
+ if(!ok){sad();$("#mystery").innerHTML=`No points this time… 💪<br><button class="pri" style="margin-top:2vh" onclick="closeCard()">Next team ▶</button>`;$("#mystery").style.display="block";done.add(card);return}
+ const p=LV[cardLv][1];m=pick();
+ if(m.steal){const lead=teams.map((t,i)=>[t.pts,i]).filter(x=>x[1]!==cur).sort((a,b)=>b[0]-a[0])[0];const take=Math.min(5,teams[lead[1]].pts);teams[lead[1]].pts-=take;me.pts+=p+take;msg=`+${p} and ${take} stolen from ${teams[lead[1]].name}!`}
+ else if(m.gift){const last=teams.map((t,i)=>[t.pts,i]).filter(x=>x[1]!==cur).sort((a,b)=>a[0]-b[0])[0];me.pts+=p;const give=Math.min(5,me.pts);me.pts-=give;teams[last[1]].pts+=give;msg=`+${p}, then ${give} points go to ${teams[last[1]].name} 🎁`}
+ else{const np=m.f(p);me.pts+=np;msg=`+${np} points`}
+ $("#mystery").innerHTML=`<div class="giftbox">🎁</div><div style="font-size:.6em;color:var(--mute)">Mystery box…</div>`;$("#mystery").style.display="block";
+ setTimeout(()=>{$("#mystery").innerHTML=`<div class="reveal">${m.t}<br><span style="color:var(--acc)">${msg}</span><br><button class="pri" style="margin-top:2vh" onclick="closeCard()">Next team ▶</button></div>`;tada();confetti(80)},1300);
+ done.add(card);drawScore()}
+function closeCard(){$("#card").classList.remove("on");cur=(cur+1)%T;drawBoard();drawTurn();drawScore();if(done.size>=order.length)showResults()}
+let playedT=null;
+function backToTeams(){teamsReady=false;go(8)}
+function startPlay(){if(playedT!==null&&playedT!==T){done.clear();cur=0;lastPts=[];POOL.forEach((p,k)=>left[k]=shuffle(p.slice()));mixColors()}if(cur>=T)cur=0;playedT=T;teamsReady=true;go(4)}
+function exitCard(){if(judged){closeCard();return}clearInterval(tInt);tRun=false;if(cardQ){left[cardLv].unshift(cardQ);cardQ=null}$("#card").classList.remove("on");beep(400,.1)}
+let rstArm=null;
+function resetGame(){const b=$("#rstbtn");if(!rstArm){b.textContent="⚠️ Sure? Click again";b.style.background="var(--bad)";b.style.color="#111";rstArm=setTimeout(()=>{rstArm=null;b.textContent="🔄 Reset game";b.style.background="";b.style.color=""},3000);return}
+ clearTimeout(rstArm);rstArm=null;b.textContent="🔄 Reset game";b.style.background="";b.style.color="";
+ teams.forEach(t=>t.pts=0);lastPts=[];done.clear();cur=0;POOL.forEach((p,k)=>left[k]=shuffle(p.slice()));mixColors();
+ const bd=$("#board");bd.classList.add("intro");drawBoard();drawScore();drawTurn();setTimeout(()=>bd.classList.remove("intro"),1400);beep(520)}
+function showResults(){go(5);const s=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.pts-a.pts);const top=s[0].pts,max=Math.max(1,top);
+ $("#podium").innerHTML=s.map(t=>`<div class="bar" style="background:${COLORS[t.i]};height:0"><span class="crown">${top>0&&t.pts===top?"👑":""}</span><span>${t.name}</span><span class="pts">${t.pts}</span></div>`).join("");
+ setTimeout(()=>document.querySelectorAll(".bar").forEach((b,k)=>b.style.height=(40+55*s[k].pts/max)+"%"),100);setTimeout(()=>{confetti(260);tada()},900)}
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.isContentEditable)return;if(e.key==="f")fs()});
+</script>
+</body>
+</html>
